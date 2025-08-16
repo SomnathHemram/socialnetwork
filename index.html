@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>ConnectHub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -10,57 +10,80 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Poppins', 'sans-serif']
-          }
+          fontFamily: { sans: ['Poppins','sans-serif'] }
         }
       }
     }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white font-sans">
-  <div id="authModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 transition-opacity duration-300">
-    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg w-full max-w-sm animate-fadeIn">
+  <!-- Auth Modal -->
+  <div id="authModal" class="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg w-full max-w-sm">
       <h2 class="text-xl font-semibold mb-4 text-center">Login to ConnectHub</h2>
-      <input type="text" id="username" placeholder="Enter your name" class="w-full p-2 rounded border border-gray-300 dark:bg-gray-700 dark:border-gray-600" />
-      <button onclick="loginUser()" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded transition">Login</button>
+      <button id="googleBtn"
+        class="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded transition">
+        Continue with Google
+      </button>
+      <p class="text-xs text-center text-gray-500 mt-3">
+        By continuing you agree to our terms and privacy policy.
+      </p>
     </div>
   </div>
 
+  <!-- App -->
   <div id="app" class="hidden p-4 max-w-2xl mx-auto">
     <div class="flex justify-between items-center mb-4">
       <div class="flex items-center gap-3">
-        <img id="userAvatar" src="https://via.placeholder.com/100?text=User" alt="Avatar" class="w-12 h-12 rounded-full object-cover border border-white" />
+        <img id="userAvatar" src="https://via.placeholder.com/100?text=User"
+             alt="Avatar" class="w-12 h-12 rounded-full object-cover border border-white"/>
         <div>
           <h1 class="text-xl font-bold" id="userName"></h1>
           <div id="bioDisplay" class="text-sm text-gray-400 hidden"></div>
         </div>
       </div>
       <div class="flex gap-2">
-        <button onclick="openProfileEditor()" class="text-sm px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded">Edit Profile</button>
-        <button onclick="logoutUser()" class="text-sm px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded">Logout</button>
+        <button id="editProfileBtn"
+          class="text-sm px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded">Edit Profile</button>
+        <button id="logoutBtn"
+          class="text-sm px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded">Logout</button>
       </div>
     </div>
 
-    <textarea id="postInput" placeholder="What's on your mind?" class="w-full p-3 rounded-lg border dark:bg-gray-800 dark:border-gray-600"></textarea>
-    <button onclick="addPost()" class="mt-2 w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded">Post</button>
+    <textarea id="postInput" placeholder="What's on your mind?"
+      class="w-full p-3 rounded-lg border dark:bg-gray-800 dark:border-gray-600"></textarea>
+    <button id="postBtn" class="mt-2 w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded">Post</button>
 
     <div id="newsFeed" class="mt-6 space-y-4"></div>
   </div>
 
-  <div id="profileModal" class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 transition-opacity duration-300">
-    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg w-full max-w-sm animate-fadeIn">
+  <!-- Profile Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg w-full max-w-sm">
       <h2 class="text-xl font-semibold mb-4 text-center">Edit Profile</h2>
-      <input type="text" id="avatarInput" placeholder="Avatar URL" class="w-full p-2 mb-3 rounded border dark:bg-gray-700 dark:border-gray-600" />
-      <textarea id="bioInput" placeholder="Short bio" class="w-full p-2 mb-3 rounded border dark:bg-gray-700 dark:border-gray-600"></textarea>
+      <label class="block text-sm mb-1">Avatar (image)</label>
+      <input type="file" id="avatarFile" accept="image/*"
+             class="w-full p-2 mb-3 rounded border dark:bg-gray-700 dark:border-gray-600"/>
+
+      <label class="block text-sm mb-1">Avatar URL (optional)</label>
+      <input type="text" id="avatarInput" placeholder="https://…"
+             class="w-full p-2 mb-3 rounded border dark:bg-gray-700 dark:border-gray-600"/>
+
+      <label class="block text-sm mb-1">Short bio</label>
+      <textarea id="bioInput" placeholder="Tell us about yourself"
+                class="w-full p-2 mb-3 rounded border dark:bg-gray-700 dark:border-gray-600"></textarea>
+
       <div class="flex gap-2">
-        <button onclick="saveProfile()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded">Save</button>
-        <button onclick="closeProfileEditor()" class="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded">Cancel</button>
+        <button id="saveProfileBtn"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded">Save</button>
+        <button id="cancelProfileBtn"
+          class="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded">Cancel</button>
       </div>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Firebase (modular) is imported from app.js via ES modules -->
+  <script type="module" src="app.js"></script>
 </body>
 </html>
